@@ -1,0 +1,85 @@
+profile: baselines_things_meg_extract_shallowalign
+default_env: scripts/extract/default_env.yaml
+path_env_key: things_meg
+
+shared:
+  path:
+    image_set_dir: ${IMAGE_SET_DIR}
+    output_root: ${IMAGE_FEATURE_ROOT}
+  feature:
+    feature_source: intermediate
+    also_extract_final: true
+  augmentation:
+    aug_type: None
+    repeat_times: 1
+
+jobs:
+  rn50:
+    model:
+      family: clip
+      backbone: RN50
+      pretrained: auto
+    feature:
+      feature_layers: [3]
+      feature_readout: gap
+  rn101:
+    model:
+      family: clip
+      backbone: RN101
+      pretrained: auto
+    feature:
+      feature_layers: [3]
+      feature_readout: gap
+  vit_b_16:
+    model:
+      family: clip
+      backbone: ViT-B-16
+      pretrained: auto
+    feature:
+      feature_layers: [6]
+      feature_readout: mean_patch
+  vit_h_14:
+    model:
+      family: clip
+      backbone: ViT-H-14
+      pretrained: auto
+    feature:
+      feature_layers: [11]
+      feature_readout: mean_patch
+  vit_bigg_14:
+    model:
+      family: clip
+      backbone: ViT-bigG-14
+      pretrained: auto
+    feature:
+      feature_layers: [27]
+      feature_readout: mean_patch
+  dinov2:
+    model:
+      family: dinov2
+      backbone: dinov2-giant
+      pretrained: auto
+    feature:
+      feature_layers: [16]
+      feature_readout: mean_patch
+  eva02:
+    model:
+      family: eva02
+      backbone: EVA02-E-14
+      pretrained: auto
+    feature:
+      feature_layers: [35]
+      feature_readout: mean_patch
+  internvit:
+    model:
+      family: internvit
+      backbone: InternViT-6B-448px-V1-0
+      pretrained: auto
+    feature:
+      feature_layers: [28]
+      feature_readout: mean_patch
+
+groups:
+  all: [rn50, rn101, vit_b_16, vit_h_14, vit_bigg_14, dinov2, eva02, internvit]
+  cnn: [rn50, rn101]
+  vit: [vit_b_16, vit_h_14, vit_bigg_14, dinov2, eva02, internvit]

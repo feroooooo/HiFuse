@@ -1,0 +1,20 @@
+image_set_dir: data/things_eeg/image_set
+generation:
+  model: stabilityai/sdxl-turbo
+  variant: fp16
+  ip_adapter: h94/IP-Adapter
+  ip_adapter_subfolder: sdxl_models
+  ip_adapter_weight: ip-adapter_sdxl_vit-h.safetensors
+  ip_adapter_scale: 1.0
+  num_inference_steps: 4
+  guidance_scale: 0.0
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  jpeg_quality: 75
+targets:
+  gt_embedding:
+    features: data/things_eeg/image_feature/clip/ViT-H-14/final/raw/test.npy
+    output_dir: results/main/things_eeg/reconstruction/intra/gt_embedding
+  single:
+    head_root: results/main/things_eeg/reconstruction/intra/single
+  hifuse:
+    head_root: results/main/things_eeg/reconstruction/intra/hifuse

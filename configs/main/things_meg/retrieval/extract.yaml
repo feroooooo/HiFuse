@@ -1,0 +1,73 @@
+profile: main_things_meg_retrieval_extract
+default_env: scripts/extract/default_env.yaml
+path_env_key: things_meg
+shared:
+  path:
+    image_set_dir: ${IMAGE_SET_DIR}
+    output_root: ${IMAGE_FEATURE_ROOT}
+  feature:
+    feature_source: intermediate
+    also_extract_final: true
+    feature_readout: mean_patch
+  augmentation:
+    repeat_times: 1
+jobs:
+  eva02_e_14_plus_raw:
+    model:
+      family: eva02
+      backbone: EVA02-E-14-plus
+      pretrained: auto
+    feature:
+      feature_layers: [35]
+    augmentation:
+      aug_type: None
+  eva02_e_14_plus_gaussian_blur:
+    model:
+      family: eva02
+      backbone: EVA02-E-14-plus
+      pretrained: auto
+    feature:
+      feature_layers: [35]
+    augmentation:
+      aug_type: GaussianBlur
+  eva02_e_14_plus_fovea_blur:
+    model:
+      family: eva02
+      backbone: EVA02-E-14-plus
+      pretrained: auto
+    feature:
+      feature_layers: [35]
+    augmentation:
+      aug_type: FoveaBlur
+  internvit_v2_5_raw:
+    model:
+      family: internvit
+      backbone: InternViT-6B-448px-V2_5
+      pretrained: auto
+    feature:
+      feature_layers: [26]
+    augmentation:
+      aug_type: None
+  internvit_v2_5_gaussian_blur:
+    model:
+      family: internvit
+      backbone: InternViT-6B-448px-V2_5
+      pretrained: auto
+    feature:
+      feature_layers: [26]
+    augmentation:
+      aug_type: GaussianBlur
+  internvit_v2_5_fovea_blur:
+    model:
+      family: internvit
+      backbone: InternViT-6B-448px-V2_5
+      pretrained: auto
+    feature:
+      feature_layers: [26]
+    augmentation:
+      aug_type: FoveaBlur
+groups:
+  all: [eva02_e_14_plus_raw, eva02_e_14_plus_gaussian_blur, eva02_e_14_plus_fovea_blur,
+    internvit_v2_5_raw, internvit_v2_5_gaussian_blur, internvit_v2_5_fovea_blur]
+  eva02: [eva02_e_14_plus_raw, eva02_e_14_plus_gaussian_blur, eva02_e_14_plus_fovea_blur]
+  internvit: [internvit_v2_5_raw, internvit_v2_5_gaussian_blur, internvit_v2_5_fovea_blur]

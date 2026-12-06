@@ -1,0 +1,151 @@
+profile: analysis_visual_source_variants_extract
+default_env: scripts/extract/default_env.yaml
+path_env_key: things_eeg
+
+shared:
+  path:
+    image_set_dir: ${IMAGE_SET_DIR}
+    output_root: ${IMAGE_FEATURE_ROOT}
+  model:
+    pretrained: auto
+  feature:
+    feature_source: intermediate
+    feature_readout: mean_patch
+    also_extract_final: false
+  augmentation:
+    repeat_times: 1
+    gaussian_blur_kernel_size: 15
+    gaussian_blur_fluctuation_range: 0
+    blur_kernel_size: 51
+    system_g: 3.0
+    curve_type: exp
+
+jobs:
+  clip_raw:
+    model:
+      family: clip
+      backbone: ViT-H-14
+      pretrained: laion2b_s32b_b79k
+    feature:
+      feature_layers: [11]
+    augmentation:
+      aug_type: None
+  clip_gaussianblur:
+    model:
+      family: clip
+      backbone: ViT-H-14
+      pretrained: laion2b_s32b_b79k
+    feature:
+      feature_layers: [11]
+      also_extract_final: true
+    augmentation:
+      aug_type: GaussianBlur
+  clip_foveablur:
+    model:
+      family: clip
+      backbone: ViT-H-14
+      pretrained: laion2b_s32b_b79k
+    feature:
+      feature_layers: [11]
+      also_extract_final: true
+    augmentation:
+      aug_type: FoveaBlur
+  internvit_grid_raw:
+    model:
+      family: internvit
+      backbone: InternViT-6B-448px-V2_5
+    feature:
+      feature_layers: [11, 23, 34]
+    augmentation:
+      aug_type: None
+  internvit_grid_gaussianblur:
+    model:
+      family: internvit
+      backbone: InternViT-6B-448px-V2_5
+    feature:
+      feature_layers: [11, 23, 34]
+    augmentation:
+      aug_type: GaussianBlur
+  internvit_grid_foveablur:
+    model:
+      family: internvit
+      backbone: InternViT-6B-448px-V2_5
+    feature:
+      feature_layers: [11, 23, 34]
+    augmentation:
+      aug_type: FoveaBlur
+  eva02_grid_raw:
+    model:
+      family: eva02
+      backbone: EVA02-E-14-plus
+    feature:
+      feature_layers: [16, 32, 48]
+    augmentation:
+      aug_type: None
+  eva02_grid_gaussianblur:
+    model:
+      family: eva02
+      backbone: EVA02-E-14-plus
+    feature:
+      feature_layers: [16, 32, 48]
+    augmentation:
+      aug_type: GaussianBlur
+  eva02_grid_foveablur:
+    model:
+      family: eva02
+      backbone: EVA02-E-14-plus
+    feature:
+      feature_layers: [16, 32, 48]
+    augmentation:
+      aug_type: FoveaBlur
+  eva02_prior_gaussiannoise:
+    model:
+      family: eva02
+      backbone: EVA02-E-14-plus
+    feature:
+      feature_layers: [35]
+      also_extract_final: true
+    augmentation:
+      aug_type: GaussianNoise
+  eva02_prior_lowresolution:
+    model:
+      family: eva02
+      backbone: EVA02-E-14-plus
+    feature:
+      feature_layers: [35]
+      also_extract_final: true
+    augmentation:
+      aug_type: LowResolution
+  eva02_prior_mosaic:
+    model:
+      family: eva02
+      backbone: EVA02-E-14-plus
+    feature:
+      feature_layers: [35]
+      also_extract_final: true
+    augmentation:
+      aug_type: Mosaic
+
+groups:
+  all:
+    - clip_raw
+    - clip_gaussianblur
+    - clip_foveablur
+    - internvit_grid_raw
+    - internvit_grid_gaussianblur
+    - internvit_grid_foveablur
+    - eva02_grid_raw
+    - eva02_grid_gaussianblur
+    - eva02_grid_foveablur
+    - eva02_prior_gaussiannoise
+    - eva02_prior_lowresolution
+    - eva02_prior_mosaic
+  clip: [clip_raw, clip_gaussianblur, clip_foveablur]
+  internvit: [internvit_grid_raw, internvit_grid_gaussianblur, internvit_grid_foveablur]
+  eva02:
+    - eva02_grid_raw
+    - eva02_grid_gaussianblur
+    - eva02_grid_foveablur
+    - eva02_prior_gaussiannoise
+    - eva02_prior_lowresolution
+    - eva02_prior_mosaic

@@ -1,0 +1,5 @@
+image_manifest: data/things_eeg/classification/image_prototype/image_prototype.csv
+feature_root: data/things_eeg/classification/image_prototype/image_prototype_feature
+checkpoint: auto
+source_root: results/main/things_eeg/retrieval/intra/hifuse
+output_root: results/main/things_eeg/classification/intra/image_prototype/hifuse

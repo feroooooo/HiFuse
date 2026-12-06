@@ -1,0 +1,98 @@
+profile: baselines_things_meg_extract_blurfusion
+default_env: scripts/extract/default_env.yaml
+path_env_key: things_meg
+
+shared:
+  path:
+    image_set_dir: ${IMAGE_SET_DIR}
+    output_root: ${IMAGE_FEATURE_ROOT}
+  model:
+    family: clip
+    backbone: RN50
+    pretrained: openai
+  feature:
+    feature_source: final
+  augmentation:
+    aug_type: None
+    repeat_times: 1
+    gaussian_blur_fluctuation_range: 0
+
+jobs:
+  raw: {}
+  k1:
+    feature:
+      feature_candidate_name: gaussianblur_k1
+    augmentation:
+      aug_type: GaussianBlur
+      gaussian_blur_kernel_size: 1
+  k3:
+    feature:
+      feature_candidate_name: gaussianblur_k3
+    augmentation:
+      aug_type: GaussianBlur
+      gaussian_blur_kernel_size: 3
+  k9:
+    feature:
+      feature_candidate_name: gaussianblur_k9
+    augmentation:
+      aug_type: GaussianBlur
+      gaussian_blur_kernel_size: 9
+  k15:
+    feature:
+      feature_candidate_name: gaussianblur_k15
+    augmentation:
+      aug_type: GaussianBlur
+      gaussian_blur_kernel_size: 15
+  k21:
+    feature:
+      feature_candidate_name: gaussianblur_k21
+    augmentation:
+      aug_type: GaussianBlur
+      gaussian_blur_kernel_size: 21
+  k27:
+    feature:
+      feature_candidate_name: gaussianblur_k27
+    augmentation:
+      aug_type: GaussianBlur
+      gaussian_blur_kernel_size: 27
+  k33:
+    feature:
+      feature_candidate_name: gaussianblur_k33
+    augmentation:
+      aug_type: GaussianBlur
+      gaussian_blur_kernel_size: 33
+  k39:
+    feature:
+      feature_candidate_name: gaussianblur_k39
+    augmentation:
+      aug_type: GaussianBlur
+      gaussian_blur_kernel_size: 39
+  k45:
+    feature:
+      feature_candidate_name: gaussianblur_k45
+    augmentation:
+      aug_type: GaussianBlur
+      gaussian_blur_kernel_size: 45
+  k51:
+    feature:
+      feature_candidate_name: gaussianblur_k51
+    augmentation:
+      aug_type: GaussianBlur
+      gaussian_blur_kernel_size: 51
+  k57:
+    feature:
+      feature_candidate_name: gaussianblur_k57
+    augmentation:
+      aug_type: GaussianBlur
+      gaussian_blur_kernel_size: 57
+  k63:
+    feature:
+      feature_candidate_name: gaussianblur_k63
+    augmentation:
+      aug_type: GaussianBlur
+      gaussian_blur_kernel_size: 63
+
+groups:
+  all: [raw, k1, k3, k9, k15, k21, k27, k33, k39, k45, k51, k57, k63]
+  raw: [raw]
+  candidates: [k1, k3, k9, k15, k21, k27, k33, k39, k45, k51, k57, k63]

@@ -1,0 +1,10 @@
+checkpoint: auto
+eeg_data_dir: ./data/things_eeg/preprocessed_eeg
+output_root: results/analysis/trial_average/test_only/strongest_single
+subjects: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+counts: [1, 2, 5, 10, 20, 40, 80]
+draws: 10
+methods:
+  strongest_single: results/analysis/single_ensemble/intra/models/singles/internvit_layer26_foveablur
+  hifuse: results/main/things_eeg/retrieval/intra/hifuse
+difference: [hifuse, strongest_single]

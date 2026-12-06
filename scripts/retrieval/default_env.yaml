@@ -1,0 +1,14 @@
+runtime_env:
+  GROUP: all
+  DEVICES: "0"
+  PARALLEL: 1
+
+path_env:
+  things_eeg:
+    EEG_DATA_DIR: ./data/things_eeg/preprocessed_eeg
+    IMAGE_FEATURE_ROOT: ./data/things_eeg/image_feature
+    RESULT_ROOT: ./results
+  things_meg:
+    EEG_DATA_DIR: ./data/things_meg/preprocessed_meg
+    IMAGE_FEATURE_ROOT: ./data/things_meg/image_feature
+    RESULT_ROOT: ./results

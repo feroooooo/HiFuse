@@ -1,0 +1,96 @@
+{
+  "total_samples": 16540,
+  "concept_count": 1654,
+  "images_per_concept": 10,
+  "subject_counts": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "seeds": [
+    2026,
+    2027,
+    2028,
+    2029,
+    2030
+  ],
+  "source_subject_orders": "configs/analysis/data_scaling/subject_count_full/subject_orders.json",
+  "reused_one_subject_results": "results/analysis/data_scaling/subject_count_full/subjects_1/seed_<seed>",
+  "image_permutation_generator": "python.random.Random",
+  "image_permutation_seed_format": "{seed}:balanced_stimuli",
+  "image_permutation_scope": "one permutation per concept; shared across subject counts and target subjects within each seed",
+  "assignment_rule": "subject_position = (10 * concept_index + image_rank_in_permutation) % subject_count",
+  "subject_position_order": "zero-based position in ascending dataset.train_subject_ids",
+  "assignment_array_axes": [
+    "zero-based concept_index",
+    "zero-based image_index"
+  ],
+  "sample_counts_by_subject_position": {
+    "2": [
+      8270,
+      8270
+    ],
+    "3": [
+      5514,
+      5513,
+      5513
+    ],
+    "4": [
+      4135,
+      4135,
+      4135,
+      4135
+    ],
+    "5": [
+      3308,
+      3308,
+      3308,
+      3308,
+      3308
+    ],
+    "6": [
+      2757,
+      2757,
+      2757,
+      2757,
+      2756,
+      2756
+    ],
+    "7": [
+      2363,
+      2363,
+      2363,
+      2363,
+      2363,
+      2363,
+      2362
+    ],
+    "8": [
+      2068,
+      2068,
+      2068,
+      2068,
+      2067,
+      2067,
+      2067,
+      2067
+    ],
+    "9": [
+      1838,
+      1838,
+      1838,
+      1838,
+      1838,
+      1838,
+      1838,
+      1837,
+      1837
+    ]
+  }
+}

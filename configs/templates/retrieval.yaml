@@ -1,0 +1,306 @@
+# Template for retrieval training profiles. Example values illustrate schema structure only.
+
+# Feature-mode image path:
+#   image source feature
+#   -> source_feature_l2norm
+#   -> prior adapter
+#   -> prior fusion
+#   -> layer adapter
+#   -> layer fusion
+#   -> model adapter
+#   -> model feature fusion
+#   -> image modality adapter
+#   -> contrastive loss
+# Score-mode image path:
+#   image source feature
+#   -> source_feature_l2norm
+#   -> prior adapter
+#   -> prior fusion
+#   -> layer adapter
+#   -> layer fusion
+#   -> per-model image modality adapter
+#   -> per-model score matrix
+# Score-mode EEG and score path:
+#   EEG latent
+#   -> per-model EEG modality adapter
+#   -> per-model score matrix
+#   -> model-level score fusion
+
+profile: auto  # Allowed: string, auto, __auto__; auto/__auto__ derives from config relative path
+default_env: scripts/retrieval/default_env.yaml
+path_env_key: things_eeg  # Allowed: things_eeg, things_meg, or any key declared in default_env.path_env
+
+shared:
+  runtime:
+    device: 'cuda:0'  # Examples: 0, cuda:0, cpu; overridable via scheduler env vars
+    output_dir: auto  # Allowed: path, null, auto, __auto__; supports ${RESULT_ROOT}
+    output_name: template_run  # Default null; used as timestamped run dir suffix and history-reuse match key
+    save_weights: false  # Default false
+
+  optimization:
+    num_epochs: 50  # Default 50
+    max_steps: null  # Default null; positive integer capping optimizer steps (may finish mid-epoch)
+    batch_size: 1024  # Default 1024
+    train_drop_last: true  # Default true
+    learning_rate: 1e-4  # Default 1e-4
+    weight_decay: 1e-4  # Default 1e-4; non-negative float
+    scheduler:
+      name: null  # Allowed: null, step; default null
+      step:
+        step_size: 50  # Default 50; effective when name=step
+        gamma: 0.1  # Default 0.1; effective when name=step
+
+  dataset:
+    train_subject_ids: [1]  # Required; list of integers
+    val_mode: null  # Allowed: null, subject, split, class_split; default null
+    val_subject_ids: []  # Required when val_mode=subject
+    val_split_ratio: 0.05  # Default 0.05; effective when val_mode=split/class_split, in (0, 1)
+    test_subject_ids: [1]  # Required; list of integers
+    train_images_per_concept: null  # Default null; nested per-concept image subset sampled by seed (mutually exclusive with train_concept_count)
+    train_concept_count: null  # Default null; nested concept subset sampled by seed keeping all images per selected concept
+    train_subject_assignment_file: null  # Default null; JSON assigning one source subject per training image (mutually exclusive with other subset options)
+    train_data_average: false  # Default false
+    train_data_average_ratio: null  # Default null; optional in (0, 1] when train_data_average=true
+    train_data_average_count: null  # Default null; optional positive integer when train_data_average=true
+    test_data_average: false  # Default false
+    test_data_average_ratio: null  # Default null; optional in (0, 1] when test_data_average=true
+    test_data_average_count: null  # Default null; optional positive integer when test_data_average=true
+    eeg_data_dir: ${EEG_DATA_DIR}  # Supports ${EEG_DATA_DIR}
+    selected_channels: []  # Default []; empty list selects all channels
+    time_window: [0, 250]  # Default [0, 250]
+    text_feature_dir: null  # Required when beta != 1.0
+
+  loss:
+    init_temperature: 0.07  # Default 0.07
+    t_learnable: false  # Default false
+    softplus: false  # Default false
+    alpha: 1.0  # Default 1.0; image contrastive loss weight
+    beta: 1.0  # Default 1.0; text contrastive loss weight
+
+  eeg_augmentation:
+    eeg_aug: false  # Default false
+    eeg_aug_type: smooth  # Allowed: smooth; default smooth
+    eeg_test_aug: false  # Default false
+    frozen_eeg_prior: false  # Default false
+
+  image_features:
+    source_path:
+      root: ${IMAGE_FEATURE_ROOT}  # Root directory for extracted image features
+      template: "{family}/{backbone}/{layer}/{prior}"  # Placeholders: family, backbone, layer, prior
+    source_feature_l2norm: false  # Default false; L2-normalizes each loaded candidate source feature along the feature axis
+
+    sources:
+      models:
+        - family: clip
+          backbone: RN50
+          layers:
+            - layer: final
+              priors: [raw, gaussianblur, gaussiannoise]
+              # Each prior item accepts either a prior name string or {prior, path} overriding source_path.template
+        # - family: internvit
+        #   backbone: InternViT-6B-448px-V2_5
+        #   layers:
+        #     - layer: final
+        #       priors: [raw]
+
+    fusion:
+      train:
+        prior_level:
+          type: mean  # Allowed: fixed, random, mean, sum, scalar_weight, element_wise_weight, confidence_interval
+          fixed:
+            index: 0  # Effective when type=fixed; index into priors within the same layer
+          confidence_interval:
+            alpha: 0.05  # Effective when type=confidence_interval, in (0, 1)
+            gamma: 0.3  # Effective when type=confidence_interval, in [0, 1]
+            routes:
+              low: raw  # Prior name or index within the same layer
+              medium: gaussianblur
+              high: gaussiannoise
+        default_tokens:
+          enabled: false  # Default false; appends `count` learnable tokens to prior fusion inputs per layer
+          count: 0  # Positive integer when enabled=true
+          dim: null  # Default null; uses the corresponding layer's prior adapter output dim when null
+
+        layer_level:
+          type: mean  # Allowed: fixed, random, mean, sum, scalar_weight, element_wise_weight, layer_attention
+          fixed:
+            index: 0  # Effective when type=fixed; index into layers within the same model
+          l2norm: false  # L2-normalizes layer adapter outputs before layer fusion
+          layer_attention:
+            hidden_dim: 256  # Effective when type=layer_attention
+            dropout: 0.0
+            temperature: 1.0
+
+        model_level:
+          mode: feature  # Allowed: feature, score
+          type: mean  # Feature mode: fixed/random/mean/sum/scalar_weight/element_wise_weight/flat_concat/flat_scalar_weight; score mode: score_mean/score_scalar
+          fixed:
+            index: 0  # Effective when type=fixed; index into models
+          l2norm: false  # Effective in feature mode; L2-normalizes model adapter outputs before model fusion
+          auxiliary_loss:
+            enabled: false  # Default false; adds auxiliary contrastive loss per model branch during training
+            weight: 0.2  # Effective when enabled=true; weight of auxiliary loss in total loss
+            type: scalar_weight  # Allowed: mean, scalar_weight; mean averages equally, scalar_weight weights branches via softmax over learnable logits
+
+        # Source adapters operate inside the image source tree prior to each level's fusion.
+        # `default` defines baseline adapter parameters for that level; `overrides` overrides individual nodes by source ID.
+        # Source ID format: prior={family}/{backbone}/{layer}/{prior}, layer={family}/{backbone}/{layer}, model={family}/{backbone}.
+        # `output_ratio` and `hidden_ratio` on source adapters resolve against the mean input dim of their fusion sibling group:
+        # prior uses mean dim across priors in the same layer; layer uses mean dim across layers in the same model;
+        # model uses mean dim across models participating in feature-mode model fusion.
+        adapters:
+          prior:
+            shared: false  # true shares one adapter across priors in the same layer; false instantiates one per prior
+            default:
+              type: direct  # Source prior adapter; allowed: direct, linear, mlp, bottleneck
+              output_dim: null
+              output_ratio: null
+              hidden_dim: null
+              hidden_ratio: null
+              rank: null
+              activation: identity
+              dropout: 0.0
+              norm: null
+              residual: false
+              zero_init_last: false
+            overrides: {}  # Override by prior ID, e.g., clip/RN50/final/raw
+          layer:
+            shared: false  # true shares one adapter across layers in the same model; false instantiates one per layer
+            default:
+              type: direct  # Source layer adapter; allowed: direct, linear, mlp, bottleneck
+              output_dim: null
+              output_ratio: null
+              hidden_dim: null
+              hidden_ratio: null
+              rank: null
+              activation: identity
+              dropout: 0.0
+              norm: null
+              residual: false
+              zero_init_last: false
+            overrides: {}  # Override by layer ID, e.g., clip/RN50/final
+          model:
+            shared: false  # true shares one adapter across visual models; false instantiates one per model
+            default:
+              type: direct  # Source model adapter; effective in feature mode
+              output_dim: null
+              output_ratio: null
+              hidden_dim: null
+              hidden_ratio: null
+              rank: null
+              activation: identity
+              dropout: 0.0
+              norm: null
+              residual: false
+              zero_init_last: false
+            overrides: {}  # Override by model ID, e.g., clip/RN50
+          # Example overrides:
+          #   prior:
+          #     overrides:
+          #       clip/RN50/final/raw:
+          #         type: linear
+          #         output_dim: 512
+          #   layer:
+          #     overrides:
+          #       clip/RN50/final:
+          #         type: mlp
+          #         hidden_dim: 768
+          #         activation: elu
+          #         dropout: 0.85
+          #         norm: null
+          #   model:
+          #     overrides:
+          #       clip/RN50:
+          #         type: linear
+          #         output_dim: 512
+
+      eval:
+        inherit_train: true  # Default true; validation and test reuse the training HierarchicalImageFusion module
+        # inherit_train=false records a separate evaluation routing policy while sharing trained adapter/fusion weights.
+        # Used by confidence_interval to control evaluation routing state.
+        # prior_level:
+        #   type: fixed
+        #   fixed:
+        #     index: 0
+        # layer_level:
+        #   type: mean
+        # model_level:
+        #   mode: feature
+        #   type: mean
+
+  model:
+    eeg_encoder_type: EEGProject  # Allowed: ATM, EEGNet, EEGProject, TSConv, STAE, BVE, BVEMEG
+    eeg_latent_dim: 1024  # Default 1024
+    feature_dim: 512  # Default 512
+    # Modality adapters map EEG, image, and text representations right before the loss or score boundary.
+    # In feature mode, eeg/image adapters are single global adapters; in score mode, they are instantiated per visual model.
+    # Score-mode eeg/image overrides key by model ID, and matching EEG/image adapters for a model must share output_dim.
+    modality_adapters:
+      eeg:
+        default:
+          type: linear  # Allowed: direct, linear, mlp, bottleneck
+          output_dim: null  # Default null; resolves to feature_dim in feature mode or model image dim in score mode
+          hidden_dim: null
+          activation: identity
+          dropout: 0.0
+          norm: null
+          output_l2norm: false  # Controls pre-score EEG adapter output L2 normalization in score mode
+        overrides: {}  # Per-model EEG adapter overrides keyed by model ID in score mode, e.g., clip/RN50
+        # overrides:
+        #   clip/RN50:
+        #     type: mlp
+        #     hidden_dim: 1024
+        #     activation: gelu
+        #     output_dim: 512
+      image:
+        default:
+          type: linear  # Allowed: direct, linear, mlp, bottleneck
+          input_l2norm: false  # L2-normalizes inputs before the image modality adapter
+          output_dim: null  # Default null; resolves to feature_dim or model image dim
+          hidden_dim: null
+          activation: identity
+          dropout: 0.0
+          norm: null
+          output_l2norm: false  # Controls pre-score image embedding L2 normalization in score mode
+        overrides: {}  # Per-model image adapter overrides keyed by model ID in score mode, e.g., clip/RN50
+        # overrides:
+        #   clip/RN50:
+        #     type: mlp
+        #     hidden_dim: 768
+        #     activation: elu
+        #     dropout: 0.85
+        #     norm: null
+        #     output_dim: 512
+      text:
+        type: linear  # Allowed: direct, linear, mlp, bottleneck
+        output_dim: null  # Default null; resolves to feature_dim
+        hidden_dim: null
+        activation: identity
+        dropout: 0.0
+        norm: null
+        output_l2norm: false
+
+  evaluation:
+    metrics:
+      eval_metrics: [top1, top5]  # Allowed: top1, top3, top5, mrr, similarity; must include top1 and top5
+    checkpoints:
+      extra_checkpoints: [auto]  # Allowed: auto, null, test_best, val_best; auto/null cannot be combined with other choices
+    early_stop:
+      monitor: null  # Allowed: null, train_loss, val_loss, val_top1, val_top5; val_* requires a validation split
+      patience: 0  # Default 0; must be > 0 when monitor is set
+      min_delta: 0.001  # Default 0.001; non-negative float
+
+  reproducibility:
+    seed: null  # Default null; also controls deterministic val_mode=split/class_split partitioning
+
+jobs:
+  example_job:
+    runtime:
+      output_name: sub-01
+    dataset:
+      train_subject_ids: [1]
+      test_subject_ids: [1]
+      val_subject_ids: []
+
+groups:
+  all: [example_job]

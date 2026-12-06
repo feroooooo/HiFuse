@@ -1,0 +1,20 @@
+profile: main_things_eeg_reconstruction_extract
+default_env: scripts/extract/default_env.yaml
+path_env_key: things_eeg
+shared:
+  path:
+    image_set_dir: ${IMAGE_SET_DIR}
+    output_root: ${IMAGE_FEATURE_ROOT}
+  model:
+    family: clip
+    backbone: ViT-H-14
+    pretrained: laion2b_s32b_b79k
+  feature:
+    feature_source: final
+  augmentation:
+    aug_type: None
+    repeat_times: 1
+jobs:
+  raw: {}
+groups:
+  all: [raw]

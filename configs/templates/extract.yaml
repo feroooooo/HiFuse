@@ -1,0 +1,52 @@
+# Template for image feature extraction profiles. Example values illustrate schema structure only.
+profile: template_extract_feature  # Optional string or null; recorded in output metadata
+default_env: scripts/extract/default_env.yaml
+path_env_key: things_eeg  # Options: things_eeg, things_meg, or any key declared in default_env.path_env
+
+shared:
+  path:
+    image_set_dir: ${IMAGE_SET_DIR}  # Mutually exclusive with image_manifest; supports ${IMAGE_SET_DIR}; requires train_images and test_images
+    # image_manifest: ./data/things_eeg/classification/image_prototype/image_prototype.csv  # Mutually exclusive with image_set_dir; CSV with image_path column, outputs image_prototype.npy
+    output_root: ${IMAGE_FEATURE_ROOT}  # Required; supports ${IMAGE_FEATURE_ROOT}; actual path appends family/backbone/target
+
+  model:
+    family: clip  # Options: clip, eva02, dinov2, internvit
+    # Supported backbones per family:
+    # clip: RN50, RN101, ViT-B-16, ViT-B-32, ViT-L-14, ViT-H-14, ViT-g-14, ViT-bigG-14
+    # eva02: EVA02-B-16, EVA02-L-14, EVA02-L-14-336, EVA02-E-14, EVA02-E-14-plus
+    # dinov2: dinov2-small, dinov2-base, dinov2-large, dinov2-giant, dinov2-with-registers-small, dinov2-with-registers-base, dinov2-with-registers-large, dinov2-with-registers-giant
+    # internvit: InternViT-6B-224px, InternViT-6B-448px-V1-0, InternViT-6B-448px-V1-2, InternViT-6B-448px-V1-5, InternViT-6B-448px-V2_5, InternViT-300M-448px, InternViT-300M-448px-V2_5
+    backbone: RN50
+    pretrained: auto  # Options: auto or explicit checkpoint/model ID; auto selects the default checkpoint for the backbone
+
+  feature:
+    feature_source: final  # Options: final, intermediate
+    feature_layers: [1]  # Required when feature_source=intermediate; 1-based layer indices
+    feature_readout: auto  # Options: auto, gap, gmp, gem_p3, cls, mean_patch, mean_all
+    also_extract_final: false  # Default false; effective only when feature_source=intermediate
+    feature_candidate_name: null  # Defaults to lowercase aug_type; effective only when aug_type != None ('raw' is reserved)
+
+  augmentation:
+    aug_type: None  # Options: None, GaussianBlur, GaussianNoise, LowResolution, Mosaic, RandomCrop, ColorJitter, GrayScale, FoveaBlur
+    repeat_times: 1  # Default 1; non-None augmentations repeat extraction and stack along axis 0
+    gaussian_blur_kernel_size: 15  # Default 15; positive odd integer, effective only for GaussianBlur
+    gaussian_blur_fluctuation_range: 0  # Default 0; non-negative integer, effective only for GaussianBlur
+    blur_kernel_size: 51  # Default 51; positive odd integer, effective only for FoveaBlur
+    system_g: 3.0  # Default 3.0; effective only for FoveaBlur with exp curve
+    curve_type: exp  # Options: exp, linear, quadratic, log, brachistochrone; effective only for FoveaBlur
+
+jobs:
+  raw:
+    augmentation:
+      aug_type: None
+  augmented_candidate:
+    feature:
+      feature_candidate_name: example_candidate
+    augmentation:
+      aug_type: GaussianBlur
+      gaussian_blur_kernel_size: 15
+
+groups:
+  all: [raw, augmented_candidate]
+  raw: [raw]
+  candidates: [augmented_candidate]

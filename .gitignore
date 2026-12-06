@@ -1,0 +1,11 @@
+.env
+.vscode/
+__pycache__/
+.pytest_cache/
+tmp/
+data/*
+!data/.gitkeep
+results/
+*.zip
+*.pth
+*.pdf

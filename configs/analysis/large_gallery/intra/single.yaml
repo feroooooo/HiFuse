@@ -1,0 +1,11 @@
+method: single
+same_concept_manifest: data/things_eeg/classification/image_prototype/image_prototype.csv
+same_concept_feature_root: data/things_eeg/classification/image_prototype/image_prototype_feature
+cross_concept_manifest: data/things_eeg/large_gallery/cross_concept.csv
+cross_concept_feature_root: data/things_eeg/large_gallery/cross_concept_feature
+checkpoint: auto
+gallery_sizes: [1000, 2000, 5000]
+num_draws: 5
+draw_seed: 2026
+source_root: results/main/things_eeg/retrieval/intra/single
+output_root: results/analysis/large_gallery/intra/single

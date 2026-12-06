@@ -1,0 +1,37 @@
+profile: baselines_things_meg_extract_neurobridge
+default_env: scripts/extract/default_env.yaml
+path_env_key: things_meg
+
+shared:
+  path:
+    image_set_dir: ${IMAGE_SET_DIR}
+    output_root: ${IMAGE_FEATURE_ROOT}
+  model:
+    family: clip
+    backbone: RN50
+    pretrained: auto
+  feature:
+    feature_source: final
+  augmentation:
+    aug_type: None
+    repeat_times: 1
+
+jobs:
+  raw: {}
+  gaussian_blur:
+    augmentation:
+      aug_type: GaussianBlur
+  gaussian_noise:
+    augmentation:
+      aug_type: GaussianNoise
+  low_resolution:
+    augmentation:
+      aug_type: LowResolution
+  mosaic:
+    augmentation:
+      aug_type: Mosaic
+
+groups:
+  all: [raw, gaussian_blur, gaussian_noise, low_resolution, mosaic]
+  raw: [raw]
+  augmentations: [gaussian_blur, gaussian_noise, low_resolution, mosaic]

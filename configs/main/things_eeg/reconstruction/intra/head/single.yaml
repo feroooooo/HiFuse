@@ -1,0 +1,12 @@
+image_feature_dir: data/things_eeg/image_feature/clip/ViT-H-14/final/raw
+image_set_dir: data/things_eeg/image_set
+checkpoint: auto
+source_root: results/main/things_eeg/retrieval/intra/single
+output_root: results/main/things_eeg/reconstruction/intra/single
+head:
+  epochs: 100
+  batch_size: 1024
+  lr: 1.0e-3
+  weight_decay: 1.0e-2
+  infonce_weight: 0.5
+  temperature: 0.07

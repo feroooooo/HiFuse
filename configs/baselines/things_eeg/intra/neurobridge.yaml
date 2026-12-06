@@ -1,0 +1,215 @@
+profile: auto
+default_env: scripts/retrieval/default_env.yaml
+path_env_key: things_eeg
+groups:
+  all:
+  - sub-01
+  - sub-02
+  - sub-03
+  - sub-04
+  - sub-05
+  - sub-06
+  - sub-07
+  - sub-08
+  - sub-09
+  - sub-10
+shared:
+  runtime:
+    save_weights: true
+    output_dir: auto
+  optimization:
+    batch_size: 1024
+    num_epochs: 50
+    learning_rate: 0.0001
+  dataset:
+    eeg_data_dir: ${EEG_DATA_DIR}
+    train_data_average: true
+    test_data_average: true
+    selected_channels:
+    - P7
+    - P5
+    - P3
+    - P1
+    - Pz
+    - P2
+    - P4
+    - P6
+    - P8
+    - PO7
+    - PO3
+    - POz
+    - PO4
+    - PO8
+    - O1
+    - Oz
+    - O2
+    val_mode: none
+  loss:
+    softplus: true
+  eeg_augmentation:
+    eeg_aug: true
+    eeg_aug_type: smooth
+    frozen_eeg_prior: true
+  model:
+    eeg_encoder_type: EEGProject
+    feature_dim: 512
+    modality_adapters:
+      eeg:
+        default:
+          type: linear
+          output_dim: 512
+        overrides: {}
+      image:
+        default:
+          type: linear
+          output_dim: 512
+          output_l2norm: true
+        overrides: {}
+      text:
+        type: direct
+  evaluation:
+    metrics:
+      eval_metrics:
+      - top1
+      - top5
+      - mrr
+      - similarity
+    checkpoints:
+      extra_checkpoints:
+      - auto
+  reproducibility:
+    seed: 2025
+  image_features:
+    source_path:
+      root: ${IMAGE_FEATURE_ROOT}
+      template: '{family}/{backbone}/{layer}/{prior}'
+    source_feature_l2norm: false
+    sources:
+      models:
+      - family: clip
+        backbone: RN50
+        layers:
+        - layer: final
+          priors:
+          - gaussianblur
+          - gaussiannoise
+          - lowresolution
+          - mosaic
+    fusion:
+      train:
+        prior_level:
+          type: mean
+          l2norm: false
+        layer_level:
+          type: mean
+          l2norm: false
+        model_level:
+          mode: feature
+          type: mean
+          l2norm: false
+        adapters:
+          prior:
+            shared: false
+            default:
+              type: direct
+            overrides: {}
+          layer:
+            shared: false
+            default:
+              type: direct
+            overrides: {}
+          model:
+            shared: false
+            default:
+              type: direct
+            overrides: {}
+      eval:
+        inherit_train: false
+        prior_level:
+          type: mean
+        layer_level:
+          type: mean
+        model_level:
+          mode: feature
+          type: mean
+jobs:
+  sub-01:
+    runtime:
+      output_name: sub-01
+    dataset:
+      train_subject_ids:
+      - 1
+      test_subject_ids:
+      - 1
+  sub-02:
+    runtime:
+      output_name: sub-02
+    dataset:
+      train_subject_ids:
+      - 2
+      test_subject_ids:
+      - 2
+  sub-03:
+    runtime:
+      output_name: sub-03
+    dataset:
+      train_subject_ids:
+      - 3
+      test_subject_ids:
+      - 3
+  sub-04:
+    runtime:
+      output_name: sub-04
+    dataset:
+      train_subject_ids:
+      - 4
+      test_subject_ids:
+      - 4
+  sub-05:
+    runtime:
+      output_name: sub-05
+    dataset:
+      train_subject_ids:
+      - 5
+      test_subject_ids:
+      - 5
+  sub-06:
+    runtime:
+      output_name: sub-06
+    dataset:
+      train_subject_ids:
+      - 6
+      test_subject_ids:
+      - 6
+  sub-07:
+    runtime:
+      output_name: sub-07
+    dataset:
+      train_subject_ids:
+      - 7
+      test_subject_ids:
+      - 7
+  sub-08:
+    runtime:
+      output_name: sub-08
+    dataset:
+      train_subject_ids:
+      - 8
+      test_subject_ids:
+      - 8
+  sub-09:
+    runtime:
+      output_name: sub-09
+    dataset:
+      train_subject_ids:
+      - 9
+      test_subject_ids:
+      - 9
+  sub-10:
+    runtime:
+      output_name: sub-10
+    dataset:
+      train_subject_ids:
+      - 10
+      test_subject_ids:
+      - 10

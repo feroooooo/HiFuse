@@ -1,0 +1,11 @@
+checkpoint: auto
+eeg_data_dir: ./data/things_eeg/preprocessed_eeg
+output_root: results/analysis/trial_average/train_test_grid/intra/eval
+subjects: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+counts: [1, 2, 5, 10, 20, 40, 80]
+draws: 10
+methods:
+  train_1: results/analysis/trial_average/train_test_grid/intra/train_1
+  train_2: results/analysis/trial_average/train_test_grid/intra/train_2
+  train_3: results/analysis/trial_average/train_test_grid/intra/train_3
+difference: [train_3, train_1]

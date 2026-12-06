@@ -1,0 +1,50 @@
+profile: baselines_things_eeg_extract_ats
+default_env: scripts/extract/default_env.yaml
+path_env_key: things_eeg
+
+shared:
+  path:
+    image_set_dir: ${IMAGE_SET_DIR}
+    output_root: ${IMAGE_FEATURE_ROOT}
+  model:
+    family: clip
+    backbone: RN50
+    pretrained: openai
+  feature:
+    feature_source: final
+  augmentation:
+    aug_type: None
+    repeat_times: 1
+
+jobs:
+  raw: {}
+  k45:
+    feature:
+      feature_candidate_name: ubp_foveablur_k45
+    augmentation:
+      aug_type: FoveaBlur
+      blur_kernel_size: 45
+      system_g: 3
+      curve_type: exp
+  k51:
+    feature:
+      feature_candidate_name: ubp_foveablur_k51
+    augmentation:
+      aug_type: FoveaBlur
+      blur_kernel_size: 51
+      system_g: 3
+      curve_type: exp
+  k57:
+    feature:
+      feature_candidate_name: ubp_foveablur_k57
+    augmentation:
+      aug_type: FoveaBlur
+      blur_kernel_size: 57
+      system_g: 3
+      curve_type: exp
+
+groups:
+  all: [raw, k45, k51, k57]
+  raw: [raw]
+  candidates: [k45, k51, k57]
+  medium: [k51]

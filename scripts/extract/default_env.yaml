@@ -1,0 +1,15 @@
+runtime_env:
+  GROUP: all
+  DEVICES: "0"
+  PARALLEL: 1
+  BATCH_SIZE: 1
+  SEED: 2026
+  MODEL_CACHE_DIR: data/.cache
+
+path_env:
+  things_eeg:
+    IMAGE_SET_DIR: ./data/things_eeg/image_set
+    IMAGE_FEATURE_ROOT: ./data/things_eeg/image_feature
+  things_meg:
+    IMAGE_SET_DIR: ./data/things_meg/image_set
+    IMAGE_FEATURE_ROOT: ./data/things_meg/image_feature

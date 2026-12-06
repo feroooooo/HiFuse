@@ -1,0 +1,25 @@
+same_concept_manifest: data/things_eeg/classification/image_prototype/image_prototype.csv
+same_concept_feature_root: data/things_eeg/classification/image_prototype/image_prototype_feature
+cross_concept_manifest: data/things_eeg/large_gallery/cross_concept.csv
+cross_concept_feature_root: data/things_eeg/large_gallery/cross_concept_feature
+checkpoint: auto
+gallery_sizes: [1000, 2000, 5000]
+num_draws: 5
+draw_seed: 2026
+output_root: results/analysis/single_ensemble/intra/eval
+subjects: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+members:
+  eva02_final_raw: results/analysis/single_ensemble/intra/models/singles/eva02_final_raw
+  eva02_final_gaussianblur: results/analysis/single_ensemble/intra/models/singles/eva02_final_gaussianblur
+  eva02_final_foveablur: results/analysis/single_ensemble/intra/models/singles/eva02_final_foveablur
+  eva02_layer35_raw: results/analysis/single_ensemble/intra/models/singles/eva02_layer35_raw
+  eva02_layer35_gaussianblur: results/analysis/single_ensemble/intra/models/singles/eva02_layer35_gaussianblur
+  eva02_layer35_foveablur: results/analysis/single_ensemble/intra/models/singles/eva02_layer35_foveablur
+  internvit_final_raw: results/analysis/single_ensemble/intra/models/singles/internvit_final_raw
+  internvit_final_gaussianblur: results/analysis/single_ensemble/intra/models/singles/internvit_final_gaussianblur
+  internvit_final_foveablur: results/analysis/single_ensemble/intra/models/singles/internvit_final_foveablur
+  internvit_layer26_raw: results/main/things_eeg/retrieval/intra/single
+  internvit_layer26_gaussianblur: results/analysis/single_ensemble/intra/models/singles/internvit_layer26_gaussianblur
+  internvit_layer26_foveablur: results/analysis/single_ensemble/intra/models/singles/internvit_layer26_foveablur
+extra_members:
+  single_param_matched: results/analysis/single_ensemble/intra/models/single_param_matched

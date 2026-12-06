@@ -1,0 +1,11 @@
+text_manifest: data/things_eeg/classification/text_prototype/text_prototype.csv
+text_prototype: data/things_eeg/classification/text_prototype/text_prototype_feature/clip/ViT-H-14/text_prototype.npy
+checkpoint: auto
+source_root: results/main/things_eeg/retrieval/intra/hifuse
+output_root: results/main/things_eeg/classification/intra/text_prototype/hifuse
+head:
+  temperature: 0.07
+  epochs: 100
+  batch_size: 1024
+  lr: 1.0e-3
+  weight_decay: 1.0e-2
