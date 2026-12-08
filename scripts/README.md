@@ -4,8 +4,8 @@
 
 | Stage | Entrypoint Scripts | Config Locations | Documentation |
 | --- | --- | --- | --- |
-| Data Download | `scripts/download/download_eeg.sh`<br>`scripts/download/download_meg.sh` | - | [README](../README.md#data-download-and-preprocessing) |
-| Signal Preprocessing | `scripts/preprocess/preprocess_eeg.sh`<br>`scripts/preprocess/preprocess_meg.sh` | - | [README](../README.md#data-download-and-preprocessing) |
+| Data Download | `scripts/download/download_eeg.sh`<br>`scripts/download/download_meg.sh` | - | [README](../README.md#data-preparation) |
+| Signal Preprocessing | `scripts/preprocess/preprocess_eeg.sh`<br>`scripts/preprocess/preprocess_meg.sh` | - | [README](../README.md#data-preprocessing) |
 | Feature Extraction | `scripts/extract/extract.sh` | `scripts/extract/default_env.yaml`<br>`configs/main/**/extract.yaml`<br>`configs/analysis/{large_gallery,visual_source_variants}/extract.yaml`<br>`configs/baselines/things_{eeg,meg}/extract/*.yaml` | [extract_usage.md](extract/extract_usage.md) |
 | Retrieval Training | `scripts/retrieval/train.sh` | `scripts/retrieval/default_env.yaml`<br>`configs/main/things_{eeg,meg}/retrieval/{intra,inter}/*.yaml`<br>`configs/analysis/**/*.yaml`<br>`configs/baselines/things_{eeg,meg}/{intra,inter}/*.yaml` | [retrieval_usage.md](retrieval/retrieval_usage.md) |
 | Prototype Classification | `scripts/classification/prepare_image_prototype.sh`<br>`scripts/classification/evaluate_image_prototype.sh`<br>`scripts/classification/prepare_text_prototype.sh`<br>`scripts/classification/extract_text_prototype.sh`<br>`scripts/classification/train_text_head.sh` | `configs/main/things_eeg/classification/intra/{image_prototype,text_prototype}/*.yaml` | [classification_usage.md](classification/classification_usage.md) |
