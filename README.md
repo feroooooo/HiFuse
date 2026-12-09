@@ -3,7 +3,7 @@
 This is the official implementation of *"HiFuse: A Hierarchical Visual Fusion Framework for Unified EEG Visual Decoding"*.
 
 <p align="center">
-  <a href="https://arxiv.org/abs/XXXX.XXXXX"><img src="https://img.shields.io/badge/Paper-arXiv.XXXX.XXXXX-B31B1B.svg" alt="arXiv"></a>
+  <a href="https://arxiv.org/abs/2612.12650"><img src="https://img.shields.io/badge/Paper-arXiv.2612.12650-B31B1B.svg" alt="arXiv"></a>
 </p>
 
 ![framework](./figure/framework.png)
@@ -211,7 +211,7 @@ If you find our work helpful in your research, please consider citing:
 @article{zhang2026hifuse,
   title={HiFuse: A Hierarchical Visual Fusion Framework for Unified EEG Visual Decoding},
   author={Zhang, Wenjiang and Zhang, Chen and Zhao, Huimin and Zhong, Suyu},
-  journal={arXiv preprint arXiv:XXXX.XXXXX},
+  journal={arXiv preprint arXiv:2612.12650},
   year={2026}
 }
 ```
